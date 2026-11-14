@@ -45,7 +45,9 @@ export default defineEventHandler(async (event) => {
     { path: '/destinations', changefreq: 'weekly', priority: '0.8' },
     { path: '/blog', changefreq: 'weekly', priority: '0.8' },
     { path: '/travel', changefreq: 'weekly', priority: '0.9' },
+    { path: '/contact', changefreq: 'monthly', priority: '0.6' },
   ]
+  const reservedPaths = new Set(entries.map(entry => entry.path))
 
   let tours: PaginatedResource = {}
   let destinations: PaginatedResource = {}
@@ -84,7 +86,7 @@ export default defineEventHandler(async (event) => {
   }
 
   entries.push(
-    ...(pages.data || []).filter(item => item.slug).map(item => ({
+    ...(pages.data || []).filter(item => item.slug && !reservedPaths.has(`/${item.slug}`)).map(item => ({
       path: `/${item.slug}`,
       lastmod: dateOnly(item.updated_at),
       changefreq: 'monthly' as const,

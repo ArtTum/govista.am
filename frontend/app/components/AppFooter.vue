@@ -25,6 +25,7 @@ const travel = useTravelText()
         <NuxtLink :to="localePath('/international-tours')">{{ t('nav.international') }}</NuxtLink>
         <NuxtLink :to="localePath('/stays')">{{ t('nav.stays') }}</NuxtLink>
         <NuxtLink :to="localePath('/cars')">{{ t('nav.cars') }}</NuxtLink>
+        <NuxtLink :to="localePath('/transfers')">{{ travel.services.transfers }}</NuxtLink>
         <NuxtLink :to="localePath('/destinations')">{{ t('nav.destinations') }}</NuxtLink>
       </div>
       <div class="footer-links">
@@ -32,6 +33,7 @@ const travel = useTravelText()
         <NuxtLink :to="localePath('/travel')">{{ travel.allServices }}</NuxtLink>
         <NuxtLink :to="localePath('/account')">{{ travel.account }}</NuxtLink>
         <NuxtLink :to="localePath('/about')">{{ t('nav.about') }}</NuxtLink>
+        <NuxtLink :to="localePath('/contact')">{{ t('nav.contact') }}</NuxtLink>
         <NuxtLink :to="localePath('/blog')">{{ t('nav.blog') }}</NuxtLink>
         <NuxtLink :to="localePath('/privacy')">{{ t('ui.privacy') }}</NuxtLink>
         <NuxtLink :to="localePath('/terms')">{{ t('ui.terms') }}</NuxtLink>

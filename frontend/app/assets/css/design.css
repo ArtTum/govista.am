@@ -59,6 +59,8 @@ body { background: #fff; }
 .hero-eyebrow svg { color: currentColor; }
 .hero h1 { font-size: clamp(38px, 3.8vw, 54px); line-height: 1.2; letter-spacing: -.048em; font-weight: 600; text-wrap: wrap; text-shadow: none; animation: none; }
 .hero-lead { max-width: 500px; margin-top: 22px; color: var(--muted); font-size: 15px; line-height: 1.85; text-shadow: none; animation: none; }
+.hero-service-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 13px; font-weight: 700; }
+.hero-service-links a { text-decoration: underline; text-underline-offset: 4px; }
 .hero-actions { gap: 22px; margin-top: 29px; animation: none; }
 .watch-button { gap: 9px; padding: 0; color: var(--navy); font-size: 12px; }
 .watch-button span { width: 42px; height: 42px; border-color: #d3dcda; border-radius: 50%; background: transparent; backdrop-filter: none; }

@@ -20,15 +20,15 @@ const typeFilters = computed(() => [
 const copy = computed(() => {
   const messages = {
     hy: {
-      domestic: ['Ներքին տուրեր Հայաստանում', 'Մեկօրյա էքսկուրսիաներից մինչև բազմօրյա անհատական ծրագրեր՝ Հայաստանի բոլոր մարզերում։', 'Ներքին տուրեր Հայաստանում | GoVista'],
+      domestic: ['Տուրեր Հայաստանում՝ Երևանից', 'Ընտրեք մեկօրյա կամ բազմօրյա տուր՝ Գառնի ու Գեղարդ, Սևան ու Դիլիջան, Տաթև և Հայաստանի այլ ուղղություններ։ Համեմատեք գներն ու երթուղիները։', 'Տուրեր Հայաստանում և էքսկուրսիաներ Երևանից | GoVista'],
       international: ['Արտաքին տուրեր Հայաստանից', 'Պատրաստ փաթեթներ և անհատական ճամփորդություններ՝ Եվրոպա, ծովափ և էկզոտիկ ուղղություններ։', 'Արտաքին տուրեր Հայաստանից | GoVista'],
     },
     ru: {
-      domestic: ['Туры по Армении', 'От однодневных экскурсий до многодневных частных маршрутов по всем регионам Армении.', 'Туры по Армении | GoVista'],
+      domestic: ['Туры по Армении из Еревана', 'Выберите однодневную экскурсию или многодневный тур в Гарни и Гегард, на Севан, в Дилижан или Татев. Сравните цены и программы.', 'Туры по Армении и экскурсии из Еревана | GoVista'],
       international: ['Зарубежные туры из Армении', 'Готовые пакеты и индивидуальные путешествия в Европу, на море и по экзотическим направлениям.', 'Зарубежные туры из Армении | GoVista'],
     },
     en: {
-      domestic: ['Tours across Armenia', 'From easy day trips to multi-day private routes across every region of Armenia.', 'Armenia Tours & Excursions | GoVista'],
+      domestic: ['Armenia tours from Yerevan', 'Compare day trips and multi-day tours to Garni and Geghard, Lake Sevan and Dilijan, Tatev and other places in Armenia.', 'Armenia Tours & Day Trips from Yerevan | GoVista'],
       international: ['Outbound tours from Armenia', 'Ready-made packages and tailor-made journeys to Europe, beach escapes and exotic destinations.', 'Outbound Tours from Armenia | GoVista'],
     },
   }

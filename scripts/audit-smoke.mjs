@@ -11,7 +11,7 @@ const fixtureApi = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost')
   response.setHeader('Content-Type', 'application/json')
   if (outage) { response.writeHead(503); response.end('{}'); return }
-  if (url.pathname === '/v1/settings') { response.end('{"site_name":"GoVista"}'); return }
+  if (url.pathname === '/v1/settings') { response.end('{"site_name":"GoVista","phone":"041999033","email":"info@govista.am","whatsapp":"https://wa.me/37441999033"}'); return }
   if (url.pathname === '/v1/services') { response.end('[]'); return }
   const fixtureServices = { 'seo-stay': 'accommodation', 'seo-car': 'transport', 'seo-transfer': 'transfer' }
   const serviceSlug = url.pathname.match(/^\/v1\/services\/([^/]+)$/)?.[1]
@@ -57,6 +57,11 @@ try {
   for (const locale of ['hy', 'ru', 'en']) {
     check(xml.includes(`/${locale}/tours/audit-tours-55</loc>`), `${locale}: tour beyond the first 48 was omitted`)
     check(xml.includes(`/${locale}/audit-pages-55</loc>`), `${locale}: dynamic page beyond the first 48 was omitted`)
+    check(xml.includes(`/${locale}/contact</loc>`), `${locale}: contact page must appear in the sitemap`)
+    const contact = await request(`/${locale}/contact`)
+    const contactHtml = await contact.text()
+    check(contact.status === 200 && contactHtml.includes(`rel="canonical" href="${origin}/${locale}/contact"`) && !/content="noindex/.test(contactHtml), `${locale}: contact page must be indexable`)
+    check(contactHtml.includes('tel:+37441999033') && contactHtml.includes('mailto:info@govista.am') && contactHtml.includes('https://wa.me/37441999033'), `${locale}: contact page must render working links from settings`)
   }
   check(!xml.includes('/en/about</loc>'), 'Inactive/unavailable static content should not appear in sitemap')
   const redirect = await request('/de/tours?search=Armenia')

@@ -23,6 +23,7 @@ import {
   Users,
 } from '@lucide/vue'
 import { toInternationalPhone } from '~/utils/phone'
+import { homeSearchCopy } from '~/utils/home-search-copy'
 
 const api = useGovistaApi()
 const { locale, t, localePath } = useLocale()
@@ -31,6 +32,7 @@ const travel = useTravelText()
 const route = useRoute()
 const config = useRuntimeConfig()
 const siteUrl = String(config.public.siteUrl).replace(/\/$/, '')
+const searchCopy = computed(() => homeSearchCopy[locale.value])
 
 if (!['hy', 'ru', 'en'].includes(String(route.params.locale))) {
   await navigateTo('/hy', { redirectCode: 301 })
@@ -45,6 +47,10 @@ const { data, error } = await useAsyncData(
 useContentError(error)
 
 const settings = computed(() => data.value?.settings || {})
+const heroHeading = computed(() => {
+  const custom = settings.value.hero_title?.trim()
+  return custom && custom !== searchCopy.value.legacyHeading ? custom : searchCopy.value.heading
+})
 const featuredTours = computed(() => data.value?.featured_tours || [])
 const domesticTours = computed(() => data.value?.domestic_tours || [])
 const internationalTours = computed(() => data.value?.international_tours || [])
@@ -110,10 +116,10 @@ function formatDate(value) {
 }
 
 useSeoMeta({
-  title: () => `${settings.value.site_name || 'GoVista'} — ${settings.value.hero_title || 'Armenia'}`,
-  description: () => settings.value.hero_subtitle,
-  ogTitle: () => settings.value.hero_title,
-  ogDescription: () => settings.value.hero_subtitle,
+  title: () => searchCopy.value.title,
+  description: () => searchCopy.value.description,
+  ogTitle: () => searchCopy.value.title,
+  ogDescription: () => searchCopy.value.description,
 })
 
 const structuredData = computed(() => ({
@@ -164,8 +170,12 @@ useHead(() => ({
       <div class="container hero-content">
         <div class="hero-copy">
           <p class="hero-eyebrow"><Sparkles :size="14" />{{ settings.hero_eyebrow }}</p>
-          <h1>{{ settings.hero_title }}</h1>
+          <h1>{{ heroHeading }}</h1>
           <p class="hero-lead">{{ settings.hero_subtitle }}</p>
+          <p class="hero-service-links">
+            <NuxtLink :to="localePath('/cars')">{{ t('nav.cars') }}</NuxtLink>
+            <NuxtLink :to="localePath('/transfers')">{{ travel.services.transfers }}</NuxtLink>
+          </p>
           <div class="hero-actions">
             <NuxtLink :to="localePath('/tours')" class="primary-cta">{{ t('common.explore') }} <ArrowUpRight :size="19" /></NuxtLink>
             <button class="watch-button" @click="openBooking()"><span><ArrowUpRight :size="19" /></span>{{ t('common.book') }}</button>
@@ -241,7 +251,7 @@ useHead(() => ({
             <i><ArrowUpRight :size="20" /></i>
           </NuxtLink>
         </div>
-        <div class="home-travel-links"><NuxtLink v-for="key in ['flights', 'hotels', 'transfers', 'activities', 'places', 'packages']" :key="key" :to="localePath(`/travel/${key}`)">{{ travel.services[key] }} <ArrowUpRight :size="15" /></NuxtLink></div>
+        <div class="home-travel-links"><NuxtLink v-for="key in ['flights', 'hotels', 'transfers', 'activities', 'places', 'packages']" :key="key" :to="localePath(key === 'transfers' ? '/transfers' : `/travel/${key}`)">{{ travel.services[key] }} <ArrowUpRight :size="15" /></NuxtLink></div>
       </div>
     </section>
 

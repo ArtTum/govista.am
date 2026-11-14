@@ -34,11 +34,15 @@ if (data.value?.service?.slug && data.value.service.slug !== route.params.slug) 
 const item = computed(() => data.value?.service || {})
 const related = computed(() => data.value?.related || [])
 const formattedPrice = computed(() => String(Math.round(Number(item.value.price_from || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '))
+const searchLabel = computed(() => isStay.value ? '' : isTransfer.value
+  ? ({ hy: 'Տրանսֆեր', ru: 'Трансфер', en: 'Transfer' }[locale.value])
+  : ({ hy: 'Վարձով մեքենա Երևանում', ru: 'Прокат авто в Ереване', en: 'Car rental in Yerevan' }[locale.value]))
+const searchTitle = computed(() => [item.value.title, searchLabel.value, 'GoVista'].filter(Boolean).join(' | '))
 
 useSeoMeta({
-  title: () => `${item.value.title || ''} — GoVista`,
+  title: () => searchTitle.value,
   description: () => item.value.description,
-  ogTitle: () => `${item.value.title || ''} — GoVista`,
+  ogTitle: () => searchTitle.value,
   ogDescription: () => item.value.description,
   ogType: 'website',
   ogImage: () => absoluteImage(item.value.image),

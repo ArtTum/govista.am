@@ -1,5 +1,6 @@
 <script setup>
 import { BedDouble, CarFront, Search } from '@lucide/vue'
+import { rentalGuides } from '~/utils/rental-guides'
 
 const props = defineProps({
   type: { type: String, required: true, validator: value => ['accommodation', 'transport', 'transfer'].includes(value) },
@@ -14,6 +15,7 @@ const isTransfer = computed(() => props.type === 'transfer')
 const travel = useTravelText()
 const routeSegment = computed(() => isStay.value ? 'stays' : isTransfer.value ? 'transfers' : 'cars')
 const kindLabel = computed(() => isStay.value ? t('nav.stays') : isTransfer.value ? travel.value.services.transfers : t('nav.cars'))
+const guide = computed(() => isStay.value ? null : rentalGuides[locale.value][isTransfer.value ? 'transfer' : 'transport'])
 
 const { data, status, error, refresh } = await useAsyncData(
   () => `rental-catalog-${props.type}-${locale.value}`,
@@ -32,18 +34,18 @@ const copy = computed(() => {
   const messages = {
     hy: {
       accommodation: ['Կացարաններ Հայաստանում', 'Ընտրված համարներ, բնակարաններ և առանձնատներ՝ պարզ պայմաններով ու GoVista-ի աջակցությամբ։', 'Կացարանների վարձույթ Հայաստանում | GoVista'],
-      transport: ['Ավտոմեքենաների վարձույթ', 'Economy մեքենաներից մինչև ամենագնաց և մինիվեն՝ վարորդով կամ առանց վարորդի։', 'Ավտոմեքենաների վարձույթ Հայաստանում | GoVista'],
-      transfer: ['Անհատական տրանսֆերներ', 'Անհատական տրանսֆերներ վարորդով՝ Զվարթնոցից քաղաքներ, հյուրանոցներ և հանգստավայրեր Հայաստանում ու Վրաստանում։', 'Օդանավակայանի տրանսֆերներ | GoVista'],
+      transport: ['Ավտոմեքենաների վարձույթ Երևանում', 'Համեմատեք Երևանում վարձով մեքենաների օրավարձը, նստատեղերի ու ուղեբեռի քանակը և ընտրեք մեքենա՝ ձեր ուղևորության համար։', 'Ավտոմեքենաների վարձույթ Երևանում և Հայաստանում | GoVista'],
+      transfer: ['Տրանսֆերներ Զվարթնոց օդանավակայանից', 'Ընտրեք անհատական տրանսֆեր Զվարթնոցից Երևան, Հայաստանի այլ քաղաքներ կամ Վրաստան։ Համեմատեք երթուղիներն ու ամբողջ մեքենայի գները։', 'Տրանսֆերներ Զվարթնոցից Երևան և մարզեր | GoVista'],
     },
     ru: {
       accommodation: ['Жильё в Армении', 'Отобранные номера, апартаменты и дома с понятными условиями и поддержкой GoVista.', 'Аренда жилья в Армении | GoVista'],
-      transport: ['Аренда автомобилей', 'От экономичных машин до внедорожников и минивэнов — с водителем или без.', 'Аренда автомобилей в Армении | GoVista'],
-      transfer: ['Индивидуальные трансферы', 'Трансферы с водителем из Звартноца в города, отели и курорты Армении и Грузии.', 'Трансферы из аэропорта | GoVista'],
+      transport: ['Аренда автомобилей в Ереване', 'Сравните цены проката, число мест и объём багажа. Выберите машину для поездки по Еревану и Армении.', 'Аренда авто в Ереване и Армении | GoVista'],
+      transfer: ['Трансферы из аэропорта Звартноц', 'Индивидуальные поездки с водителем из Звартноца в Ереван, другие города Армении и Грузию. Сравните маршруты и цены за машину.', 'Трансферы из Звартноца в Ереван и по Армении | GoVista'],
     },
     en: {
       accommodation: ['Places to stay in Armenia', 'Handpicked rooms, apartments and private homes with clear terms and GoVista support.', 'Stays & Holiday Rentals in Armenia | GoVista'],
-      transport: ['Car rental in Armenia', 'From efficient city cars to SUVs and minivans, with or without a chauffeur.', 'Car Rental in Armenia | GoVista'],
-      transfer: ['Private transfers', 'Private transfers with a driver from Zvartnots Airport to cities, hotels and resorts in Armenia and Georgia.', 'Airport Transfers | GoVista'],
+      transport: ['Car rental in Yerevan', 'Compare daily rental rates, seats and luggage capacity. Choose a city car, SUV or minivan for your trip in Armenia.', 'Car Rental in Yerevan, Armenia | GoVista'],
+      transfer: ['Private transfers from Zvartnots Airport', 'Compare routes and per-vehicle prices for private transfers from Zvartnots Airport to Yerevan, other cities in Armenia and Georgia.', 'Zvartnots Airport Transfers to Yerevan & Beyond | GoVista'],
     },
   }
   return messages[locale.value][props.type]
@@ -111,5 +113,20 @@ useHead(() => ({
         </div>
       </div>
     </section>
+    <section v-if="guide" class="section rental-catalog-guide">
+      <div class="container prose-content">
+        <h2>{{ guide.title }}</h2>
+        <div v-for="[question, answer] in guide.questions" :key="question">
+          <h3>{{ question }}</h3>
+          <p>{{ answer }}</p>
+        </div>
+        <NuxtLink class="supplier-catalog-link" :to="localePath('/contact')">{{ t('nav.contact') }} →</NuxtLink>
+      </div>
+    </section>
   </div>
 </template>
+
+<style scoped>
+.rental-catalog-guide .prose-content { min-height: 0; }
+.rental-catalog-guide h3 { margin-top: 22px; }
+</style>
