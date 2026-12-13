@@ -295,8 +295,26 @@ After the non-destructive supplier-column migration, preview with
 using a new private backup path. The import is transactional and idempotent,
 rejects collisions with manually managed services, and deactivates only Swift
 records removed from a complete later snapshot. Other services are preserved.
-There is no scheduled refresh; quoted availability and final prices are confirmed
-for the requested dates. Canonical listings are `/hy/cars` and `/hy/transfers`
+The Laravel scheduler runs `php artisan swift:sync-prices` every five minutes.
+The existing `govista-scheduler.timer` must be active. This prices-only job reads
+the two fixed public AMD feeds, validates the complete tracked catalog, then
+updates starting prices, tariff tiers, transfer class capacities and car deposits
+in one transaction. It does not re-import names/photos, add services, activate
+disabled services or alter existing inquiries, quotes or their history. It
+applies the API's already discounted prices exactly; it does not send customer
+data to the supplier. A failed, empty, partial or invalid feed leaves every
+existing price intact and records a failure in the Laravel log.
+
+Use `php artisan swift:sync-prices --dry-run` to compare without writing, then
+`php artisan swift:sync-prices` to refresh immediately. Concurrent runs are
+locked. Identical responses do not rewrite service timestamps. Private cache
+key `swift-prices:status` contains the last successful check time and counts;
+after a failure it retains the last successful values plus the failure time.
+Monitor it and `storage/logs/laravel.log` when checking scheduler health. After
+a manual full-catalog import, run the prices-only command immediately.
+
+Availability and final prices are confirmed for the requested dates. Canonical
+listings are `/hy/cars` and `/hy/transfers`
 (also `/ru` and `/en`); imported records are included in the sitemap.
 
 ## Travel service launch requirements

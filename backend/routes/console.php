@@ -4,6 +4,9 @@ use App\Models\Service;
 use App\Services\SwiftCatalogImport;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('swift:sync-prices')->everyFiveMinutes()->withoutOverlapping(10);
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
