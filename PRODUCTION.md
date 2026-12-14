@@ -317,6 +317,33 @@ Availability and final prices are confirmed for the requested dates. Canonical
 listings are `/hy/cars` and `/hy/transfers`
 (also `/ru` and `/en`); imported records are included in the sitemap.
 
+Imported cars and transfers open the three-step GoVista request form at
+`/{locale}/booking/{slug}`: trip, options, contact details. These form pages
+are deliberately `noindex` and stay out of the sitemap. Transfers support
+vehicle class/capacity, reversed direction and round trips. Cars support
+pickup/return dates, times and locations, additional services and quantities.
+All selected times use Asia/Yerevan (UTC+4).
+
+`GET /api/v1/rental-booking/{slug}/options` and
+`POST /api/v1/rental-booking/{slug}/quote` expose sanitized GoVista data.
+Car calculations use the supplier's fixed public GET step-2/step-3 price
+endpoints, including date-based tariffs, surcharges, extras and deposit.
+Only dates, location/service IDs, quantities and language are sent there;
+customer names, email, phone, flight and exact addresses remain in GoVista.
+Transfers use the automatically synchronized class tariffs; round trips cost
+two one-way fares. No supplier reservation or payment is created.
+
+Quotes expire after 15 minutes and are bound to the chosen service. The
+booking endpoint validates the cached quote, capacity, contact information,
+terms acceptance and required exact addresses. It ignores client prices,
+stores the verified total and full selection/price snapshot in the new
+GoVista request, and retains the existing idempotent submission behavior.
+The admin request panel displays this initial calculation, flight and
+addresses for follow-up; availability and final confirmation remain manual.
+After deployment, run `node scripts/rental-booking-smoke.mjs https://govista.am`
+to compare a dated car quote with the public source, validate transfer round-trip
+fares, and check all three locales. This smoke check creates no orders.
+
 ## Travel service launch requirements
 
 - Apply `2026_09_10_000400_add_travel_platform` with `php artisan migrate --force`; preserve the current database and `APP_KEY`.

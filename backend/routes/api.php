@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Admin\UploadController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\LeadController;
+use App\Http\Controllers\Api\RentalBookingController;
 use App\Http\Controllers\Api\PackageController;
 use App\Http\Controllers\Api\PackageSearchController;
 use App\Http\Controllers\Api\PublicContentController;
@@ -18,6 +19,8 @@ use App\Http\Controllers\Api\TravelSearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    Route::get('/rental-booking/{slug}/options', [RentalBookingController::class, 'options'])->middleware('throttle:60,1');
+    Route::post('/rental-booking/{slug}/quote', [RentalBookingController::class, 'quote'])->middleware('throttle:30,1');
     Route::get('/packages/options', [PackageController::class, 'options']);
     Route::get('/packages/offers', [PackageController::class, 'index']);
     Route::get('/packages/offers/{id}', [PackageController::class, 'show'])->whereNumber('id');

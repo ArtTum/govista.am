@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, reactive, computed } from 'vue';
+import RentalRequestSummary from './RentalRequestSummary.vue';
 import { ArrowLeft, ArrowUpRight, CalendarCheck2, Loader2, Plus, RefreshCw, X } from '@lucide/vue';
 const props = defineProps({ api: { type: Function, required: true } });
 const rows = ref(null), selected = ref(null), reports = ref(null), busy = ref(false), error = ref(''), notice = ref('');
@@ -11,7 +12,8 @@ const allowed = { new: ['review', 'quote', 'note', 'cancel'], reviewing: ['quote
 const types = { flight: 'Ավիատոմս', accommodation: 'Կացարան', transport: 'Մեքենա', transfer: 'Տրանսֆեր', tour: 'Տուր', activity: 'Էքսկուրսիա', custom: 'Այլ' };
 const detailLabels = { origin: 'Մեկնում', destination: 'Ուղղություն', adults: 'Մեծահասակներ', children: 'Երեխաների տարիքներ', rooms: 'Սենյակներ', cabin: 'Դաս', departure_time: 'Ժամ', provider: 'Աղբյուր', offer_id: 'Առաջարկի ID', service: 'Ծառայություն' };
 Object.assign(detailLabels, {destination_code:'Ուղղության կոդ', nights_min:'Գիշերներ՝ նվազագույն', nights_max:'Գիշերներ՝ առավելագույն', meal_plan:'Սնունդ', package_offer_id:'Կատալոգի առաջարկ', supplier_reference:'Մատակարարի ներքին համար', date_to:'Մեկնման վերջնաժամկետ', stars:'Հյուրանոցի նվազագույն կարգ',direct_only:'Միայն ուղիղ թռիչք'});
-const displayDetails = computed(() => Object.fromEntries(Object.entries(selected.value?.request_details || {}).filter(([key]) => key !== 'package_snapshot')));
+Object.assign(detailLabels, { first_name: 'Անուն', last_name: 'Ազգանուն', flight_number: 'Չվերթ', pickup_address: 'Վերցնելու հասցեն', dropoff_address: 'Հասցե / հյուրանոց', terms_accepted: 'Պայմաններն ընդունված են' });
+const displayDetails = computed(() => Object.fromEntries(Object.entries(selected.value?.request_details || {}).filter(([key]) => !['package_snapshot', 'rental_booking'].includes(key))));
 let sequence = 0;
 onBeforeUnmount(() => { sequence++; });
 async function load(page = 1) {
@@ -64,6 +66,7 @@ async function save() {
       <div class="platform-actions"><button class="button button-ghost" :disabled="busy" @click="selected = null; notice = ''; load(rows?.current_page || 1)"><ArrowLeft :size="16" /> Հայտեր</button><button class="button button-ghost" :disabled="busy" @click="open(selected.id)"><RefreshCw :size="16" /> Թարմացնել</button></div>
       <div class="platform-request-detail"><div><small>{{ selected.reference }}</small><h2>{{ selected.item_title || 'Անհատական հայտ' }}</h2><span class="status-chip">{{ statuses[selected.status] }}</span></div><dl><dt>Հաճախորդ</dt><dd>{{ selected.name }}</dd><dt>Էլ․ փոստ</dt><dd>{{ selected.email }}</dd><dt>Հեռախոս</dt><dd>{{ selected.phone || '—' }}</dd><dt>Ամսաթվեր</dt><dd>{{ selected.start_date?.slice(0, 10) || '—' }} / {{ selected.end_date?.slice(0, 10) || '—' }}</dd><dt>Մասնակիցներ</dt><dd>{{ selected.participants }}</dd><template v-for="(value, key) in displayDetails" :key="key"><dt>{{ detailLabels[key] || key }}</dt><dd>{{ Array.isArray(value) ? value.join(', ') : value }}</dd></template><dt>Հայտի տեքստ</dt><dd class="platform-preserve">{{ selected.message || '—' }}</dd></dl><p v-if="selected.confirmation_reference">Հաստատում՝ <strong>{{ selected.confirmation_reference }}</strong></p></div>
       <section v-if="selected.request_details?.package_snapshot" class="package-snapshot"><h3>Հայտին կցված փաթեթի տվյալները</h3><p>{{selected.request_details.package_snapshot.source}} · {{selected.request_details.package_snapshot.hotel_name}}</p><p>{{selected.request_details.package_snapshot.nights}} գիշեր · {{selected.request_details.package_snapshot.meal_plan}} · {{selected.request_details.package_snapshot.room_type}}</p><p>{{selected.request_details.package_snapshot.price || 'Գինը հարցմամբ'}} {{selected.request_details.package_snapshot.currency}} · {{selected.request_details.package_snapshot.price_basis==='per_person' ? 'մեկ անձի համար' : 'խմբի համար'}}</p><p class="platform-preserve">{{selected.request_details.package_snapshot.terms}}</p><p class="platform-preserve">{{selected.request_details.package_snapshot.exclusions}}</p><p>Սա հայտի պահին պահպանված պատճենն է։ Նախքան վերջնական առաջարկը վերահաստատեք գինը և պայմանները։</p></section>
+      <RentalRequestSummary :booking="selected" />
       <div class="platform-workspace">
         <form class="platform-editor" @submit.prevent="save">
           <h3>Հաջորդ քայլը</h3><label class="platform-field">Գործողություն<select v-model="form.action" :disabled="busy"><option v-for="action in (allowed[selected.status] || ['note']).filter(a => a !== 'accept_guest' || !selected.user_id)" :key="action" :value="action">{{ actions[action] }}</option></select></label>

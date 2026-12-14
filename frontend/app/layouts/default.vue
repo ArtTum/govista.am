@@ -17,7 +17,7 @@ const canonicalPath = computed(() => (
 const canonicalUrl = computed(() => `${siteUrl}${canonicalPath.value}`)
 const localizedPath = (nextLocale) => canonicalPath.value.replace(/^\/(hy|ru|en)(?=\/|$)/, `/${nextLocale}`)
 const shouldNoindex = computed(() => Boolean(
-  route.query.page || route.query.scope || route.query.search || route.query.type || route.query.date || route.query.guests || /^\/(hy|ru|en)\/(account|travel\/.+)/.test(route.path),
+  route.query.page || route.query.scope || route.query.search || route.query.type || route.query.date || route.query.guests || /^\/(hy|ru|en)\/(account|booking\/.+|travel\/.+)/.test(route.path),
 ))
 
 useHead(() => ({

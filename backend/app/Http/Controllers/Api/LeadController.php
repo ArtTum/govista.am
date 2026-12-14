@@ -9,6 +9,7 @@ use App\Models\PackageOffer;
 use App\Models\Service;
 use App\Models\Tour;
 use App\Models\TravelProvider;
+use App\Services\RentalBooking;
 use App\Services\Travel\PackageCatalog;
 use App\Services\Travel\TourvisorSearch;
 use Carbon\Carbon;
@@ -41,7 +42,12 @@ class LeadController extends Controller
             'locale' => ['nullable', 'in:hy,ru,en'],
             'message' => ['nullable', 'string', 'max:3000'],
             'submission_key' => ['nullable', 'uuid'],
-            'request_details' => ['nullable', 'array:origin,destination,adults,children,rooms,cabin,departure_time,provider,offer_id,service,destination_code,nights_min,nights_max,meal_plan,package_offer_id,search_token,date_to,stars,direct_only'],
+            'request_details' => ['nullable', 'array:origin,destination,adults,children,rooms,cabin,departure_time,provider,offer_id,service,destination_code,nights_min,nights_max,meal_plan,package_offer_id,search_token,date_to,stars,direct_only,rental_quote_token,first_name,last_name,flight_number,pickup_address,dropoff_address,terms_accepted'],
+            'request_details.rental_quote_token' => ['nullable', 'regex:/^[A-Za-z0-9]{48}$/'],
+            'request_details.first_name' => ['nullable', 'string', 'max:60'], 'request_details.last_name' => ['nullable', 'string', 'max:60'],
+            'request_details.flight_number' => ['nullable', 'string', 'max:40'],
+            'request_details.pickup_address' => ['nullable', 'string', 'max:500'], 'request_details.dropoff_address' => ['nullable', 'string', 'max:500'],
+            'request_details.terms_accepted' => ['nullable', 'boolean'],
             'request_details.origin' => ['nullable', 'string', 'max:190'],
             'request_details.destination' => ['nullable', 'string', 'max:190'],
             'request_details.adults' => ['nullable', 'integer', 'min:1', 'max:100'],
@@ -102,10 +108,16 @@ class LeadController extends Controller
             }
 
             $data['item_title'] = $item->toLocalizedArray($data['locale'] ?? 'hy')['title'];
+            if (data_get($data, 'request_details.rental_quote_token')) {
+                abort_unless($item instanceof Service && data_get($item->supplier, 'code') === 'swift', 422);
+                $data = app(RentalBooking::class)->attachToRequest($item, $data);
+            }
             if ($item instanceof Service && data_get($item->supplier, 'code') === 'swift') {
                 $data['request_details']['supplier'] = collect($item->supplier)->only(['code', 'name', 'reference', 'url', 'synced_at'])->all();
             }
         }
+
+        abort_if(data_get($data, 'request_details.rental_quote_token'), 422, 'Choose the service for your booking.');
 
         $customer = $request->user('sanctum');
         abort_if($request->bearerToken() && ! $customer, 401);

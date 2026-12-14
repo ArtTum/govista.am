@@ -9,7 +9,7 @@ const copy = computed(() => ({
   en: { title: 'Options and rates', option: isTransfer.value ? 'Vehicle class' : 'Rental duration', price: isTransfer.value ? 'Per vehicle' : 'Per day', capacity: 'Passengers / bags', note: 'Starting rates. We will confirm the price and availability for your dates separately.', request: 'Select', deposit: 'Security deposit' },
 }[locale.value]))
 const amount = value => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(Number(value))
-const select = tariff => openBooking(props.item, { message: `${tariff.label[locale.value]} · ${amount(tariff.price)} ${props.item.currency} · ${props.item.unit}` })
+const select = tariff => openBooking(props.item, { tariff_key: tariff.key })
 </script>
 
 <template>
