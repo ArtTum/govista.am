@@ -1,6 +1,7 @@
 export const rentalBookingCopy = {
   hy: {
     timezone: 'Ժամերը՝ Հայաստանի ժամանակով (UTC+4)։',
+    once: 'մեկ անգամ', perDay: 'օրական', cappedDaily: 'օրական՝ առավելագույնը 7 օր',
     title: 'Ամրագրում', trip: 'Ուղևորություն', services: 'Տարբերակներ', details: 'Ձեր տվյալները',
     car: 'Մեքենան', route: 'Երթուղին', pickup: 'Վերցնելը', dropoff: 'Վերադարձնելը', pickupDate: 'Մեկնելու ամսաթիվ', pickupTime: 'Մեկնելու ժամ', returnDate: 'Վերադարձի ամսաթիվ', returnTime: 'Վերադարձի ժամ',
     location: 'Վայրը', roundTrip: 'Գնալ–գալ', reverse: 'Փոխել ուղղությունը', passengers: 'Ուղևորներ', bags: 'Ուղեբեռ', class: 'Մեքենայի դասը',
@@ -14,6 +15,7 @@ export const rentalBookingCopy = {
   },
   ru: {
     timezone: 'Время указано по Армении (UTC+4).',
+    once: 'однократно', perDay: 'в сутки', cappedDaily: 'в сутки, максимум за 7 дней',
     title: 'Бронирование', trip: 'Поездка', services: 'Варианты', details: 'Ваши данные',
     car: 'Автомобиль', route: 'Маршрут', pickup: 'Получение', dropoff: 'Возврат', pickupDate: 'Дата поездки', pickupTime: 'Время поездки', returnDate: 'Дата возврата', returnTime: 'Время возврата',
     location: 'Место', roundTrip: 'Туда и обратно', reverse: 'Сменить направление', passengers: 'Пассажиры', bags: 'Багаж', class: 'Класс автомобиля',
@@ -27,6 +29,7 @@ export const rentalBookingCopy = {
   },
   en: {
     timezone: 'Times are in Armenia time (UTC+4).',
+    once: 'once per rental', perDay: 'per day', cappedDaily: 'per day, charged for up to 7 days',
     title: 'Booking', trip: 'Your trip', services: 'Options', details: 'Your details',
     car: 'Vehicle', route: 'Route', pickup: 'Pick-up', dropoff: 'Drop-off', pickupDate: 'Pickup date', pickupTime: 'Pickup time', returnDate: 'Return date', returnTime: 'Return time',
     location: 'Location', roundTrip: 'Round trip', reverse: 'Reverse direction', passengers: 'Passengers', bags: 'Luggage', class: 'Vehicle class',

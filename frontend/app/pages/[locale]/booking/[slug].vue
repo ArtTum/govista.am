@@ -134,7 +134,10 @@ async function next() {
 async function focusStep() {
   await nextTick()
   stepHeading.value?.focus({ preventScroll: true })
-  formElement.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  scrollToPanel(formElement.value)
+}
+function scrollToPanel(element) {
+  if (element) window.scrollTo({ top: Math.max(0, window.scrollY + element.getBoundingClientRect().top - 120), behavior: 'instant' })
 }
 async function previous() {
   step.value--
@@ -163,7 +166,7 @@ async function submit() {
     reference.value = result.reference
     await nextTick()
     receivedPanel.value?.focus({ preventScroll: true })
-    receivedPanel.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollToPanel(receivedPanel.value)
   } catch (error) {
     failure.value = error.data?.errors?.['request_details.rental_quote_token'] ? copy.value.changed : copy.value.submitError
   } finally { submitting.value = false }
@@ -224,7 +227,7 @@ async function submit() {
               <template v-else>
                 <p class="rental-booking-muted">{{ copy.addonsNote }}</p>
                 <div v-for="option in options.additionals" :key="option.id" class="rental-booking-addon" :class="{ selected: selectedAddon(option.id) }">
-                  <label class="rental-booking-addon-label"><input type="checkbox" :checked="Boolean(selectedAddon(option.id))" :disabled="addonDisabled(option)" @change="toggleAddon(option, $event.target.checked)"><strong>{{ option.title }}</strong><b>{{ money(option.price) }}</b></label>
+                  <label class="rental-booking-addon-label"><input type="checkbox" :checked="Boolean(selectedAddon(option.id))" :disabled="addonDisabled(option)" @change="toggleAddon(option, $event.target.checked)"><strong>{{ option.title }}</strong><b>{{ money(option.price) }}<small>{{ option.id === 5 ? copy.once : option.id === 11 ? copy.perDay : copy.cappedDaily }}</small></b></label>
                   <p v-if="option.required" class="rental-booking-muted">{{ copy.required }}</p>
                   <details v-if="option.description"><summary>{{ copy.info }}</summary><p>{{ option.description }}</p></details>
                   <label v-if="selectedAddon(option.id) && option.maximum > 1" class="rental-booking-addon-quantity">{{ copy.quantity }}<input v-model.number="selectedAddon(option.id).quantity" type="number" min="1" :max="option.maximum"></label>
@@ -319,6 +322,7 @@ async function submit() {
 .rental-booking-addon { padding: 17px; border: 1px solid var(--line); border-radius: 12px; }
 .rental-booking-addon-label { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
 .rental-booking-addon-label b { margin-left: auto; white-space: nowrap; font-size: 13px; }
+.rental-booking-addon-label small { display: block; margin-top: 5px; font-size: 10px; font-weight: 500; color: var(--muted); white-space: normal; text-align: right; }
 .rental-booking-addon details { margin-top: 10px; font-size: 12px; line-height: 1.7; color: var(--muted); }
 .rental-booking-addon summary { cursor: pointer; color: var(--navy); }
 .rental-booking-addon-quantity { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
